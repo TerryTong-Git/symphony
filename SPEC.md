@@ -1519,6 +1519,11 @@ API design notes:
 - API errors should use a JSON envelope such as `{"error":{"code":"...","message":"..."}}`.
 - If the dashboard is a client-side app, it should consume this API rather than duplicating state
   logic.
+- Recommended recovery loop for operators and coding agents: capture a baseline from logs or
+  `/api/v1/*`, apply the fix, restart the relevant process when needed, optionally `POST
+  /api/v1/refresh`, then re-query the same surface and record whether the signal improved.
+- A restart alone is not evidence of recovery; non-improvement should remain explicit in the
+  recorded evidence.
 
 ## 14. Failure Model and Recovery Strategy
 
@@ -1600,6 +1605,9 @@ Operators can control behavior by:
   - non-active state -> running session is stopped without cleanup
 - Restarting the service for process recovery or deployment (not as the normal path for applying
   workflow config changes).
+- During restart-based remediation, compare the same before/after signal (logs, health checks,
+  observability API payloads, or equivalent) and keep non-improving results visible instead of
+  treating the restart as success.
 
 ## 15. Security and Operational Safety
 

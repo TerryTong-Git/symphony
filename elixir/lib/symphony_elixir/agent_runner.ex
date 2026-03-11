@@ -110,6 +110,8 @@ defmodule SymphonyElixir.AgentRunner do
     - This is continuation turn ##{turn_number} of #{max_turns} for the current agent run.
     - Resume from the current workspace and workpad state instead of restarting from scratch.
     - The original task instructions and prior turn context are already present in this thread, so do not restate them before acting.
+    - If a restart-and-revalidate loop is underway, resume from the recorded baseline and compare the same observability signal after each restart.
+    - Do not treat a restart, refresh, or transient recovery as success unless the post-restart evidence improves; if it does not, keep that failure visible in the workpad.
     - Focus on the remaining ticket work and do not end the turn while the issue stays active unless you are truly blocked.
     """
   end

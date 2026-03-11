@@ -42,6 +42,10 @@ Symphony stops the active agent for that issue and cleans up matching workspaces
    - When creating a workflow based on this repo, note that it depends on non-standard Linear
      issue statuses: "Rework", "Human Review", and "Merging". You can customize them in
      Team Settings → Workflow in Linear.
+   - Add a restart-and-revalidate runbook to the workflow prompt for your repo: list the safe
+     restart command for the local service/app, the observability surfaces Codex should query
+     before and after the restart, and the evidence that must be recorded when the signal improves
+     or fails to improve.
 6. Follow the instructions below to install the required runtime dependencies and start the service.
 
 ## Prerequisites
@@ -150,6 +154,39 @@ codex:
   reload error until the file is fixed.
 - `server.port` or CLI `--port` enables the optional Phoenix LiveView dashboard and JSON API at
   `/`, `/api/v1/state`, `/api/v1/<issue_identifier>`, and `/api/v1/refresh`.
+
+## Restart And Revalidate
+
+When a task touches runtime behavior, a local service, or an observability signal, configure the
+workflow so Codex proves the fix with a baseline -> fix -> restart -> re-check loop instead of
+assuming success.
+
+For Symphony itself, the built-in observability surfaces are:
+
+- `log/symphony.log*`
+- `GET /api/v1/state`
+- `GET /api/v1/<issue_identifier>`
+- `POST /api/v1/refresh`
+
+Typical evidence-gathering commands for a local run with `--port 4001`:
+
+```bash
+curl -fsS http://127.0.0.1:4001/api/v1/state
+curl -fsS http://127.0.0.1:4001/api/v1/MT-625
+curl -fsS -X POST http://127.0.0.1:4001/api/v1/refresh
+rg -n "issue_identifier=MT-625|session_id=<thread>-<turn>" log/symphony.log*
+```
+
+When Symphony itself is the process being restarted, reuse the documented launch surface under the
+same process manager or shell wrapper you already use locally:
+
+```bash
+mise exec -- ./bin/symphony --logs-root ./log --port 4001 ./WORKFLOW.md
+```
+
+Preserve the same `--logs-root` and `--port` settings across the before/after comparison so the
+observability evidence stays comparable. The workpad should explicitly say whether the signal
+improved after restart or whether the failure persisted.
 
 ## Web dashboard
 

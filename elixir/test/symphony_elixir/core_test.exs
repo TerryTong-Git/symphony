@@ -921,6 +921,10 @@ defmodule SymphonyElixir.CoreTest do
     assert prompt =~ "This is an unattended orchestration session."
     assert prompt =~ "Only stop early for a true blocker"
     assert prompt =~ "Do not include \"next steps for user\""
+    assert prompt =~ "run the full restart-and-revalidate loop"
+    assert prompt =~ "GET /api/v1/state"
+    assert prompt =~ "GET /api/v1/MT-616"
+    assert prompt =~ "Do not treat a restart, refresh, or green test run as proof on its own"
     assert prompt =~ "open and follow `.codex/skills/land/SKILL.md`"
     assert prompt =~ "Do not call `gh pr merge` directly"
     assert prompt =~ "Continuation context:"
@@ -1242,6 +1246,8 @@ defmodule SymphonyElixir.CoreTest do
       refute Enum.at(turn_texts, 1) =~ "You are an agent for this repository."
       assert Enum.at(turn_texts, 1) =~ "Continuation guidance:"
       assert Enum.at(turn_texts, 1) =~ "continuation turn #2 of 3"
+      assert Enum.at(turn_texts, 1) =~ "restart-and-revalidate loop is underway"
+      assert Enum.at(turn_texts, 1) =~ "post-restart evidence improves"
     after
       System.delete_env("SYMP_TEST_CODEx_TRACE")
       File.rm_rf(test_root)
