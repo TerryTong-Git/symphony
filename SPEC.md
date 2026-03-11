@@ -1053,6 +1053,11 @@ Optional client-side tool extension:
 
 - An implementation may expose a limited set of client-side tools to the app-server session.
 - Current optional standardized tool: `linear_graphql`.
+- Implementations may additionally expose bounded issue/session-scoped observability tools such as
+  `query_logs`, `query_metrics`, and `query_traces`.
+- Observability tools should not accept arbitrary free-form queries by default; prefer narrow
+  inputs that automatically correlate results to the active issue/session context and return concise
+  summaries.
 - If implemented, supported tools should be advertised to the app-server session during startup
   using the protocol mechanism supported by the targeted Codex app-server version.
 - Unsupported tool names should still return a failure result and continue the session.

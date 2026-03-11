@@ -20,8 +20,13 @@ This directory contains the current Elixir/OTP implementation of Symphony, based
 4. Sends a workflow prompt to Codex
 5. Keeps Codex working on the issue until the work is done
 
-During app-server sessions, Symphony also serves a client-side `linear_graphql` tool so that repo
-skills can make raw Linear GraphQL calls.
+During app-server sessions, Symphony also serves client-side tools so that repo skills and Codex
+itself can query Linear plus bounded Symphony observability data:
+
+- `linear_graphql`
+- `query_logs`
+- `query_metrics`
+- `query_traces`
 
 If a claimed issue moves to a terminal state (`Done`, `Closed`, `Cancelled`, or `Duplicate`),
 Symphony stops the active agent for that issue and cleans up matching workspaces.
@@ -150,6 +155,33 @@ codex:
   reload error until the file is fixed.
 - `server.port` or CLI `--port` enables the optional Phoenix LiveView dashboard and JSON API at
   `/`, `/api/v1/state`, `/api/v1/<issue_identifier>`, and `/api/v1/refresh`.
+
+## Client-side observability tools
+
+Symphony exposes three issue/session-oriented observability tools during Codex app-server turns:
+
+- `query_logs`: reads recent log lines for the active issue or current Codex session.
+- `query_metrics`: reads concise orchestrator metrics for the active issue/session, with an optional
+  global summary.
+- `query_traces`: reads a bounded recent history of Codex events for the active issue or current
+  Codex session.
+
+These tools are intentionally narrow:
+
+- Inputs are bounded to simple `scope`, `limit`, and `include_global` toggles rather than arbitrary
+  search/query languages.
+- Results are auto-correlated to the active `issue_id`, `issue_identifier`, and `session_id`.
+- Trace output comes from a bounded in-memory event history for the running issue, so it is useful
+  for debugging/remediation without becoming a general-purpose telemetry backend.
+
+Preferred usage model while diagnosing a live issue:
+
+1. Start with `query_metrics` to confirm whether the issue is actively running, retrying, or rate
+   limited.
+2. Use `query_traces` with the default `session` scope to inspect the current turn's recent Codex
+   events.
+3. Use `query_logs` with `session` scope first, then widen to `issue` scope only when you need more
+   historical context from the current run.
 
 ## Web dashboard
 

@@ -78,15 +78,14 @@ defmodule SymphonyElixir.Codex.AppServer do
         opts \\ []
       ) do
     on_message = Keyword.get(opts, :on_message, &default_on_message/1)
-
-    tool_executor =
-      Keyword.get(opts, :tool_executor, fn tool, arguments ->
-        DynamicTool.execute(tool, arguments)
-      end)
+    provided_tool_executor = Keyword.get(opts, :tool_executor)
 
     case start_turn(port, thread_id, prompt, issue, workspace, approval_policy, turn_sandbox_policy) do
       {:ok, turn_id} ->
         session_id = "#{thread_id}-#{turn_id}"
+        tool_context = dynamic_tool_context(issue, workspace, thread_id, turn_id, session_id)
+        tool_executor = build_tool_executor(provided_tool_executor, tool_context)
+
         Logger.info("Codex session started for #{issue_context(issue)} session_id=#{session_id}")
 
         emit_message(
@@ -133,6 +132,39 @@ defmodule SymphonyElixir.Codex.AppServer do
         emit_message(on_message, :startup_failed, %{reason: reason}, metadata)
         {:error, reason}
     end
+  end
+
+  defp build_tool_executor(nil, tool_context) do
+    fn tool, arguments ->
+      DynamicTool.execute(tool, arguments, context: tool_context)
+    end
+  end
+
+  defp build_tool_executor(tool_executor, _tool_context) when is_function(tool_executor, 2) do
+    tool_executor
+  end
+
+  defp build_tool_executor(tool_executor, tool_context) when is_function(tool_executor, 3) do
+    fn tool, arguments ->
+      tool_executor.(tool, arguments, tool_context)
+    end
+  end
+
+  defp dynamic_tool_context(issue, workspace, thread_id, turn_id, session_id) do
+    %{
+      issue_id: issue_field(issue, :id),
+      issue_identifier: issue_field(issue, :identifier),
+      issue_title: issue_field(issue, :title),
+      issue_url: issue_field(issue, :url),
+      session_id: session_id,
+      thread_id: thread_id,
+      turn_id: turn_id,
+      workspace: Path.expand(workspace)
+    }
+  end
+
+  defp issue_field(issue, field) when is_map(issue) and is_atom(field) do
+    Map.get(issue, field) || Map.get(issue, Atom.to_string(field))
   end
 
   @spec stop_session(session()) :: :ok

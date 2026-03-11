@@ -12,6 +12,7 @@ defmodule SymphonyElixir.Orchestrator do
 
   @continuation_retry_delay_ms 1_000
   @failure_retry_base_ms 10_000
+  @recent_codex_updates_limit 20
   # Slightly above the dashboard render interval so "checking now…" can render.
   @poll_transition_render_delay_ms 20
   @empty_codex_totals %{
@@ -669,6 +670,7 @@ defmodule SymphonyElixir.Orchestrator do
             last_codex_message: nil,
             last_codex_timestamp: nil,
             last_codex_event: nil,
+            recent_codex_updates: [],
             codex_app_server_pid: nil,
             codex_input_tokens: 0,
             codex_output_tokens: 0,
@@ -992,6 +994,7 @@ defmodule SymphonyElixir.Orchestrator do
           last_codex_timestamp: metadata.last_codex_timestamp,
           last_codex_message: metadata.last_codex_message,
           last_codex_event: metadata.last_codex_event,
+          recent_codex_updates: Map.get(metadata, :recent_codex_updates, []),
           runtime_seconds: running_seconds(metadata.started_at, now)
         }
       end)
@@ -1047,13 +1050,20 @@ defmodule SymphonyElixir.Orchestrator do
     last_reported_output = Map.get(running_entry, :codex_last_reported_output_tokens, 0)
     last_reported_total = Map.get(running_entry, :codex_last_reported_total_tokens, 0)
     turn_count = Map.get(running_entry, :turn_count, 0)
+    session_id = session_id_for_update(running_entry.session_id, update)
 
     {
       Map.merge(running_entry, %{
         last_codex_timestamp: timestamp,
         last_codex_message: summarize_codex_update(update),
-        session_id: session_id_for_update(running_entry.session_id, update),
+        session_id: session_id,
         last_codex_event: event,
+        recent_codex_updates:
+          record_recent_codex_update(
+            Map.get(running_entry, :recent_codex_updates, []),
+            update,
+            session_id
+          ),
         codex_app_server_pid: codex_app_server_pid_for_update(codex_app_server_pid, update),
         codex_input_tokens: codex_input_tokens + token_delta.input_tokens,
         codex_output_tokens: codex_output_tokens + token_delta.output_tokens,
@@ -1109,6 +1119,16 @@ defmodule SymphonyElixir.Orchestrator do
       message: update[:payload] || update[:raw],
       timestamp: update[:timestamp]
     }
+  end
+
+  defp record_recent_codex_update(history, update, session_id) when is_list(history) do
+    history
+    |> Kernel.++([Map.put(summarize_codex_update(update), :session_id, session_id)])
+    |> Enum.take(-@recent_codex_updates_limit)
+  end
+
+  defp record_recent_codex_update(_history, update, session_id) do
+    record_recent_codex_update([], update, session_id)
   end
 
   defp schedule_tick(%State{} = state, delay_ms) when is_integer(delay_ms) and delay_ms >= 0 do

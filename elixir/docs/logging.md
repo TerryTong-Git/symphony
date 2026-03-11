@@ -8,6 +8,9 @@ This guide defines logging conventions for Symphony so Codex can diagnose failur
 - Capture enough execution context to identify root cause without reruns.
 - Keep messages stable so dashboards/alerts are reliable.
 
+The `query_logs` Codex tool depends on these fields remaining present and stable so it can filter
+live log output to the active issue/session without accepting arbitrary search input.
+
 ## Required Context Fields
 
 When logging issue-related work, include both identifiers:

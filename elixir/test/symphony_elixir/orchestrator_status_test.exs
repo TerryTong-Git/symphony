@@ -99,6 +99,21 @@ defmodule SymphonyElixir.OrchestratorStatusTest do
              message: %{method: "some-event"},
              timestamp: now
            }
+
+    assert snapshot_entry.recent_codex_updates == [
+             %{
+               event: :session_started,
+               message: nil,
+               session_id: "thread-live-turn-live",
+               timestamp: now
+             },
+             %{
+               event: :notification,
+               message: %{method: "some-event"},
+               session_id: "thread-live-turn-live",
+               timestamp: now
+             }
+           ]
   end
 
   test "orchestrator snapshot tracks codex thread totals and app-server pid" do
