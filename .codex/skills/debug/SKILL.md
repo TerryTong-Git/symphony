@@ -60,6 +60,23 @@ rg -n "session_id=<thread>-<turn>" log/symphony.log*
 rg -n "Issue stalled|scheduling retry|turn_timeout|turn_failed|Codex session failed|Codex session ended with error" log/symphony.log*
 ```
 
+## Restart And Revalidate
+
+Use this loop when you are fixing a runtime issue instead of only classifying it:
+
+1. Capture a baseline from the same surface you will compare after restart.
+   - `curl -fsS http://127.0.0.1:<port>/api/v1/state`
+   - `curl -fsS http://127.0.0.1:<port>/api/v1/<ISSUE_IDENTIFIER>`
+   - `rg -n "issue_identifier=<KEY>|session_id=<thread>-<turn>" log/symphony.log*`
+2. Apply the code/config fix and run the smallest targeted validation available.
+3. Restart the relevant service with the safest repo-defined command or process manager.
+   - Prefer documented launch surfaces, scripts, `make` targets, or service managers.
+   - Reuse the same `--logs-root` / `--port` options when restarting Symphony so the before/after evidence stays comparable.
+4. Force a fresh reconcile when the observability API is enabled:
+   - `curl -fsS -X POST http://127.0.0.1:<port>/api/v1/refresh`
+5. Re-run the same baseline queries and compare fields such as `status`, `attempts.restart_count`, `recent_events`, `last_error`, and the key log lines for the issue/session.
+6. Record whether the signal improved. If it did not, leave that non-improvement visible in the workpad instead of treating the restart as success.
+
 ## Investigation Flow
 
 1. Locate the ticket slice:

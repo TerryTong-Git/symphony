@@ -79,6 +79,9 @@ The agent should be able to talk to Linear, either via a configured Linear MCP s
 - Start every task by opening the tracking workpad comment and bringing it up to date before doing new implementation work.
 - Spend extra effort up front on planning and verification design before implementation.
 - Reproduce first: always confirm the current behavior/issue signal before changing code so the fix target is explicit.
+- When runtime behavior, observability, or a local service/app process is part of the fix, run the full restart-and-revalidate loop: capture a baseline signal, apply the fix, run targeted validation, restart the relevant process using the safest repo-defined command, re-query the same signal, and record the before/after evidence in the workpad.
+- Do not treat a restart, refresh, or green test run as proof on its own. The post-restart signal must improve, or the lack of improvement must stay visible in the workpad.
+- Prefer repo-local restart surfaces (documented commands, `make` targets, scripts, service managers, or workspace hooks) over ad hoc kill/restart sequences.
 - Keep ticket metadata current (state, checklist, acceptance criteria, links).
 - Treat a single persistent Linear comment as the source of truth for progress.
 - Use that single workpad comment for all progress and handoff notes; do not post separate "done"/summary comments.
@@ -165,6 +168,18 @@ The agent should be able to talk to Linear, either via a configured Linear MCP s
       - resulting `HEAD` short SHA.
 10. Compact context and proceed to execution.
 
+## Restart-and-revalidate loop (required when runtime behavior or observability is in scope)
+
+1. Identify the exact signal that should improve before editing code (log lines, issue snapshot fields, health checks, UI/runtime behavior, or similar).
+2. Capture baseline evidence from the same surface you will compare later.
+3. Apply the fix and run the most direct local validation you can before restarting anything.
+4. Restart the relevant local process/service using the safest repo-defined command.
+5. Re-query the same observability surface after restart and compare it to the baseline.
+   - If Symphony's observability server is enabled, prefer `GET /api/v1/state`, `GET /api/v1/{{ issue.identifier }}`, and `POST /api/v1/refresh` before the final re-check when you need an immediate poll/reconcile cycle.
+   - Use `log/symphony.log*` to correlate `issue_identifier`, `issue_id`, and `session_id` evidence before and after the restart.
+6. Record the before/after evidence in the workpad and state explicitly whether the signal improved.
+7. If the signal did not improve, keep the issue active and describe the failure plainly instead of treating the restart as success.
+
 ## PR feedback sweep protocol (required)
 
 When a ticket has an attached PR, run this protocol before moving to `Human Review`:
@@ -209,6 +224,7 @@ Use this only when completion is blocked by missing required tools or missing au
 5.  Run validation/tests required for the scope.
     - Mandatory gate: execute all ticket-provided `Validation`/`Test Plan`/ `Testing` requirements when present; treat unmet items as incomplete work.
     - Prefer a targeted proof that directly demonstrates the behavior you changed.
+    - For runtime or observability fixes, the required proof includes the restart-and-revalidate loop above and the exact before/after signal you compared.
     - You may make temporary local proof edits to validate assumptions (for example: tweak a local build input for `make`, or hardcode a UI account / response path) when this increases confidence.
     - Revert every temporary proof edit before commit/push.
     - Document these temporary proof steps and outcomes in the workpad `Validation`/`Notes` sections so reviewers can follow the evidence.
