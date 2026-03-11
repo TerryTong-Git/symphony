@@ -10,15 +10,15 @@ defmodule SymphonyElixir.TestSupport do
       alias SymphonyElixir.CLI
       alias SymphonyElixir.Codex.AppServer
       alias SymphonyElixir.Config
-      alias SymphonyElixir.HttpServer
       alias SymphonyElixir.Linear.Client
-      alias SymphonyElixir.Linear.Issue
+      alias SymphonyElixir.Observability.TerminalDashboard
+      alias SymphonyElixir.Observability.WebServer
       alias SymphonyElixir.Orchestrator
       alias SymphonyElixir.PromptBuilder
-      alias SymphonyElixir.StatusDashboard
       alias SymphonyElixir.Tracker
+      alias SymphonyElixir.Tracker.Issue
       alias SymphonyElixir.Workflow
-      alias SymphonyElixir.WorkflowStore
+      alias SymphonyElixir.WorkflowCache
       alias SymphonyElixir.Workspace
 
       import SymphonyElixir.TestSupport,
@@ -35,7 +35,7 @@ defmodule SymphonyElixir.TestSupport do
         workflow_file = Path.join(workflow_root, "WORKFLOW.md")
         write_workflow_file!(workflow_file)
         Workflow.set_workflow_file_path(workflow_file)
-        if Process.whereis(SymphonyElixir.WorkflowStore), do: SymphonyElixir.WorkflowStore.force_reload()
+        if Process.whereis(SymphonyElixir.WorkflowCache), do: SymphonyElixir.WorkflowCache.force_reload()
         stop_default_http_server()
 
         on_exit(fn ->
@@ -55,9 +55,9 @@ defmodule SymphonyElixir.TestSupport do
     workflow = workflow_content(overrides)
     File.write!(path, workflow)
 
-    if Process.whereis(SymphonyElixir.WorkflowStore) do
+    if Process.whereis(SymphonyElixir.WorkflowCache) do
       try do
-        SymphonyElixir.WorkflowStore.force_reload()
+        SymphonyElixir.WorkflowCache.force_reload()
       catch
         :exit, _reason -> :ok
       end
@@ -71,11 +71,11 @@ defmodule SymphonyElixir.TestSupport do
 
   def stop_default_http_server do
     case Enum.find(Supervisor.which_children(SymphonyElixir.Supervisor), fn
-           {SymphonyElixir.HttpServer, _pid, _type, _modules} -> true
+           {SymphonyElixir.Observability.WebServer, _pid, _type, _modules} -> true
            _child -> false
          end) do
-      {SymphonyElixir.HttpServer, pid, _type, _modules} when is_pid(pid) ->
-        :ok = Supervisor.terminate_child(SymphonyElixir.Supervisor, SymphonyElixir.HttpServer)
+      {SymphonyElixir.Observability.WebServer, pid, _type, _modules} when is_pid(pid) ->
+        :ok = Supervisor.terminate_child(SymphonyElixir.Supervisor, SymphonyElixir.Observability.WebServer)
 
         if Process.alive?(pid) do
           Process.exit(pid, :normal)

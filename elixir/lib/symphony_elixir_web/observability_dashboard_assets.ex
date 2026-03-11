@@ -1,4 +1,4 @@
-defmodule SymphonyElixirWeb.StaticAssets do
+defmodule SymphonyElixirWeb.ObservabilityDashboardAssets do
   @moduledoc false
 
   @dashboard_css_path Path.expand("../../priv/static/dashboard.css", __DIR__)

@@ -1,4 +1,4 @@
-defmodule SymphonyElixir.HttpServer do
+defmodule SymphonyElixir.Observability.WebServer do
   @moduledoc """
   Compatibility facade that starts the Phoenix observability endpoint when enabled.
   """

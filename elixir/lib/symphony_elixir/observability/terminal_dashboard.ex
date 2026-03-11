@@ -1,4 +1,4 @@
-defmodule SymphonyElixir.StatusDashboard do
+defmodule SymphonyElixir.Observability.TerminalDashboard do
   @moduledoc """
   Renders a status snapshot for orchestrator and worker activity as a terminal UI.
   """
@@ -6,9 +6,10 @@ defmodule SymphonyElixir.StatusDashboard do
   use GenServer
   require Logger
 
-  alias SymphonyElixir.{Config, HttpServer}
+  alias SymphonyElixir.Config
+  alias SymphonyElixir.Observability.WebServer
   alias SymphonyElixir.Orchestrator
-  alias SymphonyElixirWeb.ObservabilityPubSub
+  alias SymphonyElixirWeb.ObservabilityDashboardPubSub
 
   @minimum_idle_rerender_ms 1_000
   @throughput_window_ms 5_000
@@ -82,7 +83,7 @@ defmodule SymphonyElixir.StatusDashboard do
 
   @spec notify_update(GenServer.name()) :: :ok
   def notify_update(server \\ __MODULE__) do
-    ObservabilityPubSub.broadcast_update()
+    ObservabilityDashboardPubSub.broadcast_update()
 
     case GenServer.whereis(server) do
       pid when is_pid(pid) ->
@@ -430,7 +431,7 @@ defmodule SymphonyElixir.StatusDashboard do
   defp linear_project_url(project_slug), do: "https://linear.app/project/#{project_slug}/issues"
 
   defp dashboard_url do
-    dashboard_url(Config.settings!().server.host, Config.server_port(), HttpServer.bound_port())
+    dashboard_url(Config.settings!().server.host, Config.server_port(), WebServer.bound_port())
   end
 
   defp dashboard_url(_host, nil, _bound_port), do: nil

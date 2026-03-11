@@ -19,6 +19,8 @@ defmodule SymphonyElixir.Application do
 
   use Application
 
+  alias SymphonyElixir.Observability.TerminalDashboard
+
   @impl true
   def start(_type, _args) do
     :ok = SymphonyElixir.LogFile.configure()
@@ -26,10 +28,10 @@ defmodule SymphonyElixir.Application do
     children = [
       {Phoenix.PubSub, name: SymphonyElixir.PubSub},
       {Task.Supervisor, name: SymphonyElixir.TaskSupervisor},
-      SymphonyElixir.WorkflowStore,
+      SymphonyElixir.WorkflowCache,
       SymphonyElixir.Orchestrator,
-      SymphonyElixir.HttpServer,
-      SymphonyElixir.StatusDashboard
+      SymphonyElixir.Observability.WebServer,
+      SymphonyElixir.Observability.TerminalDashboard
     ]
 
     Supervisor.start_link(
@@ -41,7 +43,7 @@ defmodule SymphonyElixir.Application do
 
   @impl true
   def stop(_state) do
-    SymphonyElixir.StatusDashboard.render_offline_status()
+    TerminalDashboard.render_offline_status()
     :ok
   end
 end

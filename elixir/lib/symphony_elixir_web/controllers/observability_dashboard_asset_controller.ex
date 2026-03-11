@@ -1,4 +1,4 @@
-defmodule SymphonyElixirWeb.StaticAssetController do
+defmodule SymphonyElixirWeb.ObservabilityDashboardAssetController do
   @moduledoc """
   Serves the dashboard's embedded CSS and JavaScript assets.
   """
@@ -6,7 +6,7 @@ defmodule SymphonyElixirWeb.StaticAssetController do
   use Phoenix.Controller, formats: []
 
   alias Plug.Conn
-  alias SymphonyElixirWeb.StaticAssets
+  alias SymphonyElixirWeb.ObservabilityDashboardAssets
 
   @spec dashboard_css(Conn.t(), map()) :: Conn.t()
   def dashboard_css(conn, _params), do: serve(conn, "/dashboard.css")
@@ -21,7 +21,7 @@ defmodule SymphonyElixirWeb.StaticAssetController do
   def phoenix_live_view_js(conn, _params), do: serve(conn, "/vendor/phoenix_live_view/phoenix_live_view.js")
 
   defp serve(conn, path) do
-    case StaticAssets.fetch(path) do
+    case ObservabilityDashboardAssets.fetch(path) do
       {:ok, content_type, body} ->
         conn
         |> put_resp_content_type(content_type)

@@ -1,11 +1,11 @@
-defmodule SymphonyElixirWeb.DashboardLive do
+defmodule SymphonyElixirWeb.ObservabilityDashboardLive do
   @moduledoc """
   Live observability dashboard for Symphony.
   """
 
   use Phoenix.LiveView, layout: {SymphonyElixirWeb.Layouts, :app}
 
-  alias SymphonyElixirWeb.{Endpoint, ObservabilityPubSub, Presenter}
+  alias SymphonyElixirWeb.{Endpoint, ObservabilityDashboardPubSub, ObservabilityPayloadBuilder}
   @runtime_tick_ms 1_000
 
   @impl true
@@ -16,7 +16,7 @@ defmodule SymphonyElixirWeb.DashboardLive do
       |> assign(:now, DateTime.utc_now())
 
     if connected?(socket) do
-      :ok = ObservabilityPubSub.subscribe()
+      :ok = ObservabilityDashboardPubSub.subscribe()
       schedule_runtime_tick()
     end
 
@@ -250,7 +250,7 @@ defmodule SymphonyElixirWeb.DashboardLive do
   end
 
   defp load_payload do
-    Presenter.state_payload(orchestrator(), snapshot_timeout_ms())
+    ObservabilityPayloadBuilder.state_payload(orchestrator(), snapshot_timeout_ms())
   end
 
   defp orchestrator do

@@ -1,4 +1,4 @@
-defmodule SymphonyElixir.StatusDashboardSnapshotTest do
+defmodule SymphonyElixir.TerminalDashboardSnapshotTest do
   use SymphonyElixir.TestSupport
 
   alias SymphonyElixir.TestSupport.Snapshot
@@ -195,7 +195,7 @@ defmodule SymphonyElixir.StatusDashboardSnapshotTest do
   end
 
   defp render_snapshot(snapshot_data, tps) do
-    StatusDashboard.format_snapshot_content_for_test(snapshot_data, tps, @terminal_columns)
+    TerminalDashboard.format_snapshot_content_for_test(snapshot_data, tps, @terminal_columns)
   end
 
   defp running_entry(overrides) do

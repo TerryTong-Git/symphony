@@ -1,11 +1,11 @@
-defmodule SymphonyElixir.ObservabilityPubSubTest do
+defmodule SymphonyElixirWeb.ObservabilityDashboardPubSubTest do
   use SymphonyElixir.TestSupport
 
-  alias SymphonyElixirWeb.ObservabilityPubSub
+  alias SymphonyElixirWeb.ObservabilityDashboardPubSub
 
   test "subscribe and broadcast_update deliver dashboard updates" do
-    assert :ok = ObservabilityPubSub.subscribe()
-    assert :ok = ObservabilityPubSub.broadcast_update()
+    assert :ok = ObservabilityDashboardPubSub.subscribe()
+    assert :ok = ObservabilityDashboardPubSub.broadcast_update()
     assert_receive :observability_updated
   end
 
@@ -23,6 +23,6 @@ defmodule SymphonyElixir.ObservabilityPubSubTest do
     assert :ok = Supervisor.terminate_child(SymphonyElixir.Supervisor, pubsub_child_id)
     refute Process.whereis(SymphonyElixir.PubSub)
 
-    assert :ok = ObservabilityPubSub.broadcast_update()
+    assert :ok = ObservabilityDashboardPubSub.broadcast_update()
   end
 end

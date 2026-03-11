@@ -3,7 +3,7 @@ defmodule SymphonyElixir.Workflow do
   Loads workflow configuration and prompt from WORKFLOW.md.
   """
 
-  alias SymphonyElixir.WorkflowStore
+  alias SymphonyElixir.WorkflowCache
 
   @workflow_file_name "WORKFLOW.md"
 
@@ -35,9 +35,9 @@ defmodule SymphonyElixir.Workflow do
 
   @spec current() :: {:ok, loaded_workflow()} | {:error, term()}
   def current do
-    case Process.whereis(WorkflowStore) do
+    case Process.whereis(WorkflowCache) do
       pid when is_pid(pid) ->
-        WorkflowStore.current()
+        WorkflowCache.current()
 
       _ ->
         load()
@@ -114,8 +114,8 @@ defmodule SymphonyElixir.Workflow do
   end
 
   defp maybe_reload_store do
-    if Process.whereis(WorkflowStore) do
-      _ = WorkflowStore.force_reload()
+    if Process.whereis(WorkflowCache) do
+      _ = WorkflowCache.force_reload()
     end
 
     :ok

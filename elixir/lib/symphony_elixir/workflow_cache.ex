@@ -1,4 +1,4 @@
-defmodule SymphonyElixir.WorkflowStore do
+defmodule SymphonyElixir.WorkflowCache do
   @moduledoc """
   Caches the last known good workflow and reloads it when `WORKFLOW.md` changes.
   """

@@ -1,9 +1,10 @@
-defmodule SymphonyElixirWeb.Presenter do
+defmodule SymphonyElixirWeb.ObservabilityPayloadBuilder do
   @moduledoc """
   Shared projections for the observability API and dashboard.
   """
 
-  alias SymphonyElixir.{Config, Orchestrator, StatusDashboard}
+  alias SymphonyElixir.{Config, Orchestrator}
+  alias SymphonyElixir.Observability.TerminalDashboard
 
   @spec state_payload(GenServer.name(), timeout()) :: map()
   def state_payload(orchestrator, snapshot_timeout_ms) do
@@ -160,7 +161,7 @@ defmodule SymphonyElixirWeb.Presenter do
   end
 
   defp summarize_message(nil), do: nil
-  defp summarize_message(message), do: StatusDashboard.humanize_codex_message(message)
+  defp summarize_message(message), do: TerminalDashboard.humanize_codex_message(message)
 
   defp due_at_iso8601(due_in_ms) when is_integer(due_in_ms) do
     DateTime.utc_now()

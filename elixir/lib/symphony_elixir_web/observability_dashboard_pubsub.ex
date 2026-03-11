@@ -1,4 +1,4 @@
-defmodule SymphonyElixirWeb.ObservabilityPubSub do
+defmodule SymphonyElixirWeb.ObservabilityDashboardPubSub do
   @moduledoc """
   PubSub helpers for observability dashboard updates.
   """

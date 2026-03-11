@@ -7,8 +7,9 @@ defmodule SymphonyElixir.Orchestrator do
   require Logger
   import Bitwise, only: [<<<: 2]
 
-  alias SymphonyElixir.{AgentRunner, Config, StatusDashboard, Tracker, Workspace}
-  alias SymphonyElixir.Linear.Issue
+  alias SymphonyElixir.{AgentRunner, Config, Tracker, Workspace}
+  alias SymphonyElixir.Observability.TerminalDashboard
+  alias SymphonyElixir.Tracker.Issue
 
   @continuation_retry_delay_ms 1_000
   @failure_retry_base_ms 10_000
@@ -846,7 +847,7 @@ defmodule SymphonyElixir.Orchestrator do
   end
 
   defp notify_dashboard do
-    StatusDashboard.notify_update()
+    TerminalDashboard.notify_update()
   end
 
   defp handle_active_retry(state, issue, attempt, metadata) do
