@@ -34,6 +34,9 @@ help with the setup:
 > Set up Symphony for my repository based on
 > https://github.com/openai/symphony/blob/main/elixir/README.md
 
+Observability architecture and debugging guidance for the Elixir implementation lives in
+[elixir/docs/observability.md](elixir/docs/observability.md).
+
 ---
 
 ## License

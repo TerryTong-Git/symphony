@@ -1,5 +1,8 @@
 # Logging Best Practices
 
+For the full observability topology, query surfaces, and operator/Codex debugging loop, see
+[`observability.md`](./observability.md). This guide covers the logging subset of that contract.
+
 This guide defines logging conventions for Symphony so Codex can diagnose failures quickly.
 
 ## Goals

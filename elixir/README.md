@@ -62,7 +62,9 @@ mise trust
 mise install
 mise exec -- mix setup
 mise exec -- mix build
-mise exec -- ./bin/symphony ./WORKFLOW.md
+mise exec -- ./bin/symphony \
+  --i-understand-that-this-will-be-running-without-the-usual-guardrails \
+  ./WORKFLOW.md
 ```
 
 ## Configuration
@@ -70,13 +72,17 @@ mise exec -- ./bin/symphony ./WORKFLOW.md
 Pass a custom workflow file path to `./bin/symphony` when starting the service:
 
 ```bash
-./bin/symphony /path/to/custom/WORKFLOW.md
+./bin/symphony \
+  --i-understand-that-this-will-be-running-without-the-usual-guardrails \
+  /path/to/custom/WORKFLOW.md
 ```
 
 If no path is passed, Symphony defaults to `./WORKFLOW.md`.
 
 Optional flags:
 
+- `--i-understand-that-this-will-be-running-without-the-usual-guardrails` is required for real
+  runs
 - `--logs-root` tells Symphony to write logs under a different directory (default: `./log`)
 - `--port` also starts the Phoenix observability service (default: disabled)
 
@@ -159,6 +165,10 @@ The observability UI now runs on a minimal Phoenix stack:
 - JSON API for operational debugging under `/api/v1/*`
 - Bandit as the HTTP server
 - Phoenix dependency static assets for the LiveView client bootstrap
+
+For the full observability architecture, correlation IDs, deployment guidance for collectors and
+Victoria backends, and the operator/Codex debugging workflow, see
+[`docs/observability.md`](./docs/observability.md).
 
 ## Project Layout
 
